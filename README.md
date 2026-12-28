@@ -78,7 +78,6 @@ components:
   securitySchemes:
     BearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
 ```
-![Swagger Editor](screenshots/swagger_editor.png)
 
 ## 4. Генерація SDK (Python)
 Використано **OpenAPI Generator CLI** (версія генератора 7.29.0):
