@@ -1,7 +1,7 @@
 import type { ZudokuConfig } from "zudoku";
 
 const config: ZudokuConfig = {
-  basePath: "/task-management-api/",
+basePath: "/task-management-api-1-/",
   header: {
     navigation: [{ label: "About", to: "/about" }],
   },
