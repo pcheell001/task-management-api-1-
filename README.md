@@ -94,7 +94,6 @@ sdk/
 ├── docs/ (ProjectsApi.md, TasksApi.md, Project.md, Task.md)
 ├── test/, requirements.txt, setup.py, pyproject.toml
 ```
-![Структура SDK](screenshots/sdk_structure.png)
 
 ## 5. Документація Zudoku
 Створено локальний проєкт **Zudoku v0.96.0** (`npm create zudoku@latest site`), підключено `openapi.yaml`.
