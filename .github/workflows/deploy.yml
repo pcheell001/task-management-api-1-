@@ -22,7 +22,7 @@ jobs:
         working-directory: site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site/dist
+          path: ite/dist/task-management-api-1-
   deploy:
     runs-on: ubuntu-latest
     needs: build
