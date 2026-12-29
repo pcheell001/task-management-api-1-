@@ -1,61 +1,61 @@
-# ЗВІТ
-## Лабораторна робота №3. Документування API за допомогою OpenAPI та Zudoku
+# Report
+## Laboratory Work No. 3. API Documentation with OpenAPI and Zudoku
 
-**Виконав:** Кожадей Артем (pcheell001), магістр, спеціальність «Інженерія програмного забезпечення», ЗНУ
-**Варіант (предметна область):** Task management system — сутності **Task**, **Project**
-**Мова генерації SDK:** Python
-**Дата:** 29.12.2026
+**Author:** Artem Kozhadiei (pcheell001), Master's student, Software Engineering, Zaporizhzhia National University (ZNU)
+**Variant (domain):** Task management system — entities **Task**, **Project**
+**SDK generation language:** Python
+**Date:** 29 December 2026
 
 ---
 
-## 1. Мета роботи
-Опанувати специфікацію OpenAPI та застосувати її для генерації клієнтів SDK; інтегрувати OpenAPI-документ у проєкт для створення інтерактивної документації на прикладі Zudoku; виконати деплой документації на GitHub Pages.
+## 1. Objective
+Master the OpenAPI specification and apply it to generate SDK clients; integrate an OpenAPI document into a project to build interactive documentation using Zudoku; deploy the documentation to GitHub Pages.
 
-## 2. Проєктування REST API
+## 2. REST API Design
 
-### 2.1. Сутності предметної області
-| Сутність | Поля |
+### 2.1. Domain Entities
+| Entity | Fields |
 |---|---|
 | **Project** | `id`, `name`, `description`, `createdAt` |
 | **Task** | `id`, `projectId`, `title`, `status` (todo / in_progress / done), `priority` (low / medium / high), `createdAt` |
 
-### 2.2. Таблиця ендпоінтів (CRUD-операції)
-| Метод | Шлях | Операція | Успіх | Помилки |
+### 2.2. Endpoint Table (CRUD Operations)
+| Method | Path | Operation | Success | Errors |
 |---|---|---|---|---|
-| POST | `/projects` | Створити проєкт | 201 | 400, 401 |
-| GET | `/projects` | Список проєктів | 200 | 401 |
-| GET | `/projects/{id}` | Проєкт за id | 200 | 404 |
-| PUT | `/projects/{id}` | Оновити проєкт | 200 | 404 |
-| DELETE | `/projects/{id}` | Видалити проєкт | 204 | 404 |
-| POST | `/tasks` | Створити задачу | 201 | 400, 401 |
-| GET | `/tasks` | Список задач (фільтр `?status=`) | 200 | 401 |
-| GET | `/tasks/{id}` | Задача за id | 200 | 404 |
-| PUT | `/tasks/{id}` | Оновити задачу | 200 | 404 |
-| DELETE | `/tasks/{id}` | Видалити задачу | 204 | 404 |
+| POST | `/projects` | Create a project | 201 | 400, 401 |
+| GET | `/projects` | List projects | 200 | 401 |
+| GET | `/projects/{id}` | Get project by id | 200 | 404 |
+| PUT | `/projects/{id}` | Update project | 200 | 404 |
+| DELETE | `/projects/{id}` | Delete project | 204 | 404 |
+| POST | `/tasks` | Create a task | 201 | 400, 401 |
+| GET | `/tasks` | List tasks (filter `?status=`) | 200 | 401 |
+| GET | `/tasks/{id}` | Get task by id | 200 | 404 |
+| PUT | `/tasks/{id}` | Update task | 200 | 404 |
+| DELETE | `/tasks/{id}` | Delete task | 204 | 404 |
 
-### 2.3. Параметри запитів
-- **path-параметр** `id` (integer, обов'язковий) — ідентифікатор сутності;
-- **query-параметр** `status` (enum: `todo`, `in_progress`, `done`) — фільтрація списку задач;
-- **тіло запиту** (JSON): `ProjectCreate {name*, description}`, `TaskCreate {projectId*, title*, status, priority}`.
+### 2.3. Request Parameters
+- **Path parameter** `id` (integer, required) — entity identifier;
+- **Query parameter** `status` (enum: `todo`, `in_progress`, `done`) — filters the task list;
+- **Request body** (JSON): `ProjectCreate {name*, description}`, `TaskCreate {projectId*, title*, status, priority}`.
 
-### 2.4. Авторизація
-JWT Bearer Token: `components.securitySchemes.BearerAuth` (type: `http`, scheme: `bearer`, bearerFormat: `JWT`). Заголовок кожного запиту: `Authorization: Bearer <token>`. Без токена — `401 Unauthorized`.
+### 2.4. Authorization
+JWT Bearer token: `components.securitySchemes.BearerAuth` (type: `http`, scheme: `bearer`, bearerFormat: `JWT`). Every request carries the header `Authorization: Bearer <token>`. Without a token the API returns `401 Unauthorized`.
 
-### 2.5. Приклади
-Запит: `POST /tasks`
+### 2.5. Examples
+Request: `POST /tasks`
 ```json
 { "projectId": 1, "title": "Write OpenAPI spec", "priority": "high" }
 ```
-Відповідь `201`:
+Response `201`:
 ```json
 { "id": 10, "projectId": 1, "title": "Write OpenAPI spec",
   "status": "todo", "priority": "high", "createdAt": "2026-12-28T12:00:00Z" }
 ```
 
-## 3. OpenAPI-специфікація
-Створено файл **`openapi.yaml`** (OpenAPI **3.0.3**, YAML). Валідність перевірено в онлайн-редакторі **Swagger Editor** (editor.swagger.io) — помилки відсутні, ендпоінти розгорнуто в інтерактивну документацію.
+## 3. OpenAPI Specification
+Created the file **`openapi.yaml`** (OpenAPI **3.0.3**, YAML). Validated in the online **Swagger Editor** (editor.swagger.io) — no errors; the endpoints render as interactive documentation.
 
-Фрагмент специфікації:
+Specification fragment:
 ```yaml
 openapi: 3.0.3
 info:
@@ -79,40 +79,41 @@ components:
     BearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
 ```
 
-## 4. Генерація SDK (Python)
-Використано **OpenAPI Generator CLI** (версія генератора 7.29.0):
+## 4. SDK Generation (Python)
+Used **OpenAPI Generator CLI** (generator version 7.29.0):
 ```bash
 openapi-generator-cli generate -i openapi.yaml -g python -o sdk --package-name task_management_sdk
 ```
-Структура згенерованого клієнта:
+Generated client structure:
 ```
 sdk/
 ├── task_management_sdk/
-│   ├── api/projects_api.py, tasks_api.py   # клієнти ендпоінтів
-│   ├── models/ (project.py, task.py, ...)  # моделі даних
+│   ├── api/projects_api.py, tasks_api.py   # endpoint clients
+│   ├── models/ (project.py, task.py, ...)  # data models
 │   ├── api_client.py, configuration.py, rest.py, exceptions.py
 ├── docs/ (ProjectsApi.md, TasksApi.md, Project.md, Task.md)
 ├── test/, requirements.txt, setup.py, pyproject.toml
 ```
 
-## 5. Документація Zudoku
-Створено локальний проєкт **Zudoku v0.96.0** (`npm create zudoku@latest site`), підключено `openapi.yaml`.
+## 5. Zudoku Documentation
+Created a local **Zudoku v0.96.0** project (`npm create zudoku@latest site`) and connected `openapi.yaml`.
 
-Конфігурація `zudoku.config.tsx`: `basePath: "/task-management-api-1-/"`, API-джерело `apis: [{ type: "file", input: "./openapi.yaml", path: "/api" }]`.
+Configuration `zudoku.config.tsx`: `basePath: "/task-management-api-1-/"`, API source `apis: [{ type: "file", input: "./openapi.yaml", path: "/api" }]`.
 
-Структура меню (відповідно до завдання):
-- **Верхнє меню:** About (короткий опис автора проєкту);
-- **Ліве меню:** API Reference (інтерактивна документація з OpenAPI), **Installation** (вимоги, встановлення SDK, приклад використання — пп. 4), **Authorization** (JWT Bearer з OpenAPI-документу).
+Menu structure (as required by the assignment):
+- **Top menu:** About (short description of the project author);
+- **Left menu:** API Reference (interactive documentation from OpenAPI), **Installation** (requirements, SDK installation, usage example — item 4), **Authorization** (JWT Bearer from the OpenAPI document), **About** (author and repository — item 5).
 
-Сторінки: `pages/index.mdx`, `pages/installation.md`, `pages/authorization.md`, `pages/about.md`.
+Pages: `pages/index.mdx`, `pages/installation.md`, `pages/authorization.md`, `pages/about.md`.
 
+## 6. Version Control and Deployment
+The GitHub repository contains `openapi.yaml`, `sdk/`, `site/` (Zudoku project), and `.github/workflows/deploy.yml`.
 
-## 6. Система контролю версій та деплой
-Репозиторій GitHub: `openapi.yaml`, `sdk/`, `site/` (Zudoku-проєкт), `.github/workflows/deploy.yml`.
+Deployment to GitHub Pages runs through GitHub Actions: checkout → setup-node (24) → `npm ci` → `npm run build` (in `site/`) → `upload-pages-artifact` (`site/dist/task-management-api-1-`) → `deploy-pages`. Pages source: **GitHub Actions**.
 
-## 7. Посилання (за вимогою завдання)
-- **SDK-репозиторій (OpenAPI + SDK + Zudoku):** https://github.com/pcheell001/task-management-api-1-
-- **Документація (GitHub Pages):** https://pcheell001.github.io/task-management-api-1-/
+## 7. Links (as required by the assignment)
+- **SDK repository (OpenAPI + SDK + Zudoku):** https://github.com/pcheell001/task-management-api-1-
+- **Documentation (GitHub Pages):** https://pcheell001.github.io/task-management-api-1-/
 
-## 8. Висновки
-У ході виконання лабораторної роботи спроєктовано REST API предметної області «Task management system» (CRUD для сутностей Task і Project, параметри запитів, статус-коди, приклади), описано його у форматі OpenAPI 3.0.3 (YAML) та перевірено валідність у Swagger Editor. За допомогою OpenAPI Generator згенеровано SDK-клієнт мовою Python. Створено проєкт документації Zudoku з пунктом верхнього меню About та пунктами лівого меню Installation, Authorization, About і інтерактивним API Reference; виконано деплой документації на GitHub Pages через GitHub Actions. Робота продемонструвала повний цикл документування API: проєктування → специфікація → генерація клієнта → публікація документації.
+## 8. Conclusions
+During this laboratory work, a REST API for the "Task management system" domain was designed (CRUD for the Task and Project entities, request parameters, status codes, examples), described in OpenAPI 3.0.3 (YAML), and validated in Swagger Editor. OpenAPI Generator produced a Python SDK client. A Zudoku documentation project was created with an About item in the top menu and Installation, Authorization, About, plus an interactive API Reference in the left menu; the documentation was deployed to GitHub Pages via GitHub Actions. The work demonstrated the full API documentation cycle: design → specification → client generation → documentation publishing.
